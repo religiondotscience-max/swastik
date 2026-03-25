@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swastik Satyam | Portfolio & Case Studies</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            background: "hsl(0 0% 2%)",
+            foreground: "hsl(0 0% 100%)",
+            muted: "hsl(0 0% 60%)",
+            card: "hsl(0 0% 6%)",
+            border: "hsl(0 0% 15%)",
+            accent: "hsl(142 70% 50%)", // Green accent
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          animation: {
+            'spin-slow': 'spin 8s linear infinite',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #050505;
+      color: #ffffff;
+      cursor: none; /* Custom cursor implementation */
+      overflow-x: hidden;
+    }
+
+    /* Page Transitions */
+    .page-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .page-view.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    }
+
+    /* Custom Cursor Styles */
+    #cursor-dot {
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background-color 0.2s;
+    }
+
+    #cursor-outline {
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 99998;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, border-color 0.2s, transform 0.1s ease-out;
+    }
+
+    .hover-active #cursor-dot {
+      width: 0;
+      height: 0;
+    }
+    
+    .hover-active #cursor-outline {
+      width: 60px;
+      height: 60px;
+      background-color: white;
+      mix-blend-mode: difference;
+      border-color: transparent;
+    }
+
+    /* Noise Texture Overlay */
+    .noise-bg {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .nav-blur {
+      backdrop-filter: blur(12px);
+      background: rgba(5, 5, 5, 0.7);
+    }
+
+    /* Hide scrollbar for clean look */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #000;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-white selection:text-black">
+
+  <div class="noise-bg"></div>
+  <div id="cursor-dot"></div>
+  <div id="cursor-outline"></div>
+
+  <!-- NAVIGATION -->
+  <nav class="fixed top-0 w-full flex items-center justify-between px-6 md:px-16 py-5 z-[100] nav-blur border-b border-border/50 transition-all duration-300">
+    <div class="flex items-center gap-12">
+      <button onclick="navigate('home')" class="flex items-center gap-3 interactive group">
+        <img src="https://i.postimg.cc/5N6B0zYf/Whats-App-Image-2026-03-25-at-21-56-41.jpg" class="w-10 h-10 rounded-full object-cover border border-border group-hover:border-white transition-colors" alt="Swastik">
+        <span class="text-xl font-bold tracking-tighter uppercase">Swastik.</span>
+      </button>
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
+        <button onclick="navigate('home')" class="hover:text-white transition-colors interactive">Home</button>
+        <button onclick="navigate('experience')" class="hover:text-white transition-colors interactive">Experience & Resume</button>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="mailto:swastik@example.com" class="bg-white text-black px-5 py-2.5 rounded-full text-sm font-bold hover:scale-105 transition-transform interactive hidden md:block">Get in Touch</a>
+      
+      <!-- Mobile Menu Toggle -->
+      <button class="md:hidden interactive text-white p-2">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- APP CONTAINER -->
+  <main id="app-container" class="pt-24 pb-16">
+    
+    <!-- ================= PAGE: HOME ================= -->
+    <div id="page-home" class="page-view active">
+      
+      <!-- HERO SECTION -->
+      <section class="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden">
+        <div class="z-20 text-center px-4 max-w-5xl mt-[-5vh]">
+          <div class="gsap-hero liquid-glass inline-flex items-center gap-3 px-4 py-2 rounded-full mb-8 border border-white/10">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent"></span>
+            </span>
+            <span class="text-xs font-mono tracking-widest uppercase opacity-90 text-white">Available for Summer Internships '26</span>
+          </div>
+          
+          <h1 class="gsap-hero text-6xl md:text-[7rem] font-medium tracking-tighter leading-[0.85] mb-8">
+            Optimizing Code. <br/> 
+            <span class="text-muted">Defining</span> <span class="font-serif italic font-normal text-white">Logic.</span>
+          </h1>
+          
+          <p class="gsap-hero text-lg md:text-xl text-muted max-w-2xl mx-auto mb-12 leading-relaxed font-light">
+            I'm a CSE Bioinformatics student at <span class="text-white font-medium">VIT Vellore</span>. I specialize in Data Structures, Object-Oriented Design, and bridging the gap between biological data and computational efficiency.
+          </p>
+
+          <div class="gsap-hero flex flex-wrap justify-center gap-4">
+            <button onclick="document.getElementById('projects-grid').scrollIntoView()" class="bg-white text-black px-8 py-4 rounded-full font-bold hover:scale-105 transition-all interactive">Explore Case Studies</button>
+            <a href="#github" class="border border-border px-8 py-4 rounded-full font-bold hover:bg-white/5 transition-all interactive flex items-center gap-2">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+
+        <div class="absolute inset-0 z-0 opacity-20 grayscale pointer-events-none mix-blend-screen">
+            <video class="w-full h-full object-cover" autoplay loop muted playsinline>
+                <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260307_083826_e938b29f-a43a-41ec-a153-3d4730578ab8.mp4" type="video/mp4">
+            </video>
+        </div>
+        <div class="absolute bottom-0 w-full h-48 bg-gradient-to-t from-[#050505] to-transparent z-10 pointer-events-none"></div>
+      </section>
+
+      <!-- PROJECTS SHOWCASE (Grid) -->
+      <section id="projects-grid" class="py-24 px-6 md:px-16">
+        <div class="mb-20 md:flex justify-between items-end border-b border-border/50 pb-12">
+            <div>
+              <h3 class="text-sm font-mono text-accent uppercase mb-4 tracking-widest">Selected Works</h3>
+              <h2 class="text-5xl md:text-6xl font-serif tracking-tight">Technical Arsenal.</h2>
+            </div>
+            <p class="text-muted max-w-sm text-sm mt-6 md:mt-0 leading-relaxed">A curated selection of my academic and independent projects, showcasing problem-solving and architectural design.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Project 1 -->
+            <div class="gsap-card group relative bg-card border border-border rounded-[2rem] overflow-hidden p-8 md:p-12 hover:border-white/30 transition-all duration-500 cursor-pointer interactive" onclick="navigate('case-study-1')">
+                <div class="absolute top-0 right-0 p-8 opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-4 group-hover:translate-x-0 duration-300">
+                  <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </div>
+                <div class="mb-32">
+                    <span class="text-xs font-mono text-muted mb-6 block border border-white/10 w-max px-3 py-1 rounded-full bg-white/5">01 / DATA STRUCTURES</span>
+                    <h4 class="text-3xl md:text-4xl font-medium mb-4 tracking-tight group-hover:text-accent transition-colors">Visual-Go Algorithm Visualizer</h4>
+                    <p class="text-muted leading-relaxed max-w-md text-sm md:text-base">A high-performance React application demonstrating Complex Graph Algorithms and Dynamic Programming transitions with O(V+E) efficiency.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-auto">
+                    <span class="px-3 py-1.5 bg-background rounded-md text-xs font-mono text-muted">React.js</span>
+                    <span class="px-3 py-1.5 bg-background rounded-md text-xs font-mono text-muted">D3.js</span>
+                    <span class="px-3 py-1.5 bg-background rounded-md text-xs font-mono text-muted">Graph Theory</span>
+                </div>
+            </div>
+
+            <!-- Project 2 -->
+            <div class="gsap-card group relative bg-card border border-border rounded-[2rem] overflow-hidden p-8 md:p-12 hover:border-white/30 transition-all duration-500 cursor-pointer interactive" onclick="navigate('case-study-2')">
+                <div class="absolute top-0 right-0 p-8 opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-4 group-hover:translate-x-0 duration-300">
+                  <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </div>
+                <div class="mb-32">
+                    <span class="text-xs font-mono text-muted mb-6 block border border-white/10 w-max px-3 py-1 rounded-full bg-white/5">02 / OOPs DESIGN</span>
+                    <h4 class="text-3xl md:text-4xl font-medium mb-4 tracking-tight group-hover:text-accent transition-colors">Bio-Sim Ecosystem Manager</h4>
+                    <p class="text-muted leading-relaxed max-w-md text-sm md:text-base">Applying SOLID principles to simulate biological evolution. Features deep inheritance hierarchies and complex software Design Patterns.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-auto">
+                    <span class="px-3 py-1.5 bg-background rounded-md text-xs font-mono text-muted">Java</span>
+                    <span class="px-3 py-1.5 bg-background rounded-md text-xs font-mono text-muted">Factory Pattern</span>
+                    <span class="px-3 py-1.5 bg-background rounded-md text-xs font-mono text-muted">Multithreading</span>
+                </div>
+            </div>
+
+            <!-- Project 3 (Full Width) -->
+            <div class="gsap-card group relative bg-card border border-border rounded-[2rem] overflow-hidden p-8 md:p-12 hover:border-white/30 transition-all duration-500 md:col-span-2 cursor-pointer interactive flex flex-col md:flex-row items-center gap-12" onclick="navigate('case-study-3')">
+                <div class="flex-1 w-full">
+                    <div class="absolute top-0 right-0 p-8 opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-4 group-hover:translate-x-0 duration-300 md:hidden">
+                      <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    </div>
+                    <span class="text-xs font-mono text-muted mb-6 block border border-white/10 w-max px-3 py-1 rounded-full bg-white/5">03 / LOW-LEVEL SYSTEMS</span>
+                    <h4 class="text-3xl md:text-5xl font-medium mb-6 tracking-tight group-hover:text-accent transition-colors">Kernel-Level Scheduler Shell</h4>
+                    <p class="text-muted leading-relaxed text-sm md:text-base mb-8 max-w-xl">A custom Unix-like shell implementing Round Robin and Priority Scheduling. Handling thousands of concurrent processes, avoiding deadlocks, and managing semaphores at the hardware abstraction layer.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1.5 bg-background rounded-md text-xs font-mono text-muted">C++</span>
+                        <span class="px-3 py-1.5 bg-background rounded-md text-xs font-mono text-muted">POSIX Threads</span>
+                        <span class="px-3 py-1.5 bg-background rounded-md text-xs font-mono text-muted">Memory Mgmt</span>
+                    </div>
+                </div>
+                <div class="flex-1 w-full bg-background rounded-xl p-6 font-mono text-xs md:text-sm text-accent/80 border border-white/5 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-accent to-transparent opacity-50"></div>
+                    <p class="mb-2 opacity-50">// Initializing custom scheduler...</p>
+                    <p class="text-white">void schedule() {</p>
+                    <p class="pl-4">struct task_struct *p = pick_next_task();</p>
+                    <p class="pl-4">if (p && p->state == TASK_READY) {</p>
+                    <p class="pl-8 text-white">context_switch(current_task, p);</p>
+                    <p class="pl-4">}</p>
+                    <p class="text-white">}</p>
+                    <p class="mt-4 opacity-50">// Syscall handler configured.</p>
+                    <p class="opacity-50">// Interrupt 0x80 active.</p>
+                    
+                    <div class="absolute bottom-4 right-4 w-12 h-12 rounded-full border border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 rotate-[-45deg] group-hover:rotate-0 bg-white text-black hidden md:flex">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+      </section>
+
+      <!-- ABOUT TEXT REVEAL SECTION -->
+      <section class="min-h-[70vh] flex flex-col items-center justify-center py-24 px-6 md:px-16 bg-gradient-to-b from-[#050505] to-card border-t border-border/30">
+        <div class="max-w-4xl w-full text-center">
+            <h3 class="text-sm font-mono text-muted uppercase mb-12 tracking-widest">Philosophy & Approach</h3>
+            <h2 id="reveal-text" class="text-3xl md:text-5xl lg:text-6xl font-serif leading-[1.2] flex flex-wrap justify-center gap-x-3 gap-y-2">
+                <!-- GSAP Text Inject -->
+            </h2>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="border-t border-border py-12 px-6 md:px-16 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-muted">
+        <p>© 2026 Swastik Satyam. Fake Portfolio for English Assignment.</p>
+        <div class="flex items-center gap-6">
+            <a href="#" class="hover:text-white transition-colors interactive">LinkedIn</a>
+            <a href="#" class="hover:text-white transition-colors interactive">GitHub</a>
+            <a href="#" class="hover:text-white transition-colors interactive">LeetCode</a>
+        </div>
+      </footer>
+    </div>
+
+
+    <!-- ================= PAGE: CASE STUDY 1 (Visual-Go) ================= -->
+    <div id="page-case-study-1" class="page-view">
+      <div class="max-w-4xl mx-auto px-6 py-12">
+        <button onclick="navigate('home')" class="group flex items-center gap-2 text-sm text-muted hover:text-white transition-colors mb-12 interactive w-max">
+            <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            Back to Home
+        </button>
+
+        <header class="mb-16">
+            <span class="text-accent font-mono text-sm tracking-widest uppercase block mb-4">Case Study 01</span>
+            <h1 class="text-5xl md:text-7xl font-serif leading-tight mb-8">Visual-Go: Demystifying Complex Algorithms.</h1>
+            <div class="flex flex-wrap gap-x-12 gap-y-6 text-sm border-y border-border/50 py-6">
+                <div><span class="block text-muted mb-1 font-mono">Role</span>Frontend Developer</div>
+                <div><span class="block text-muted mb-1 font-mono">Timeline</span>Jan 2025 - Mar 2025</div>
+                <div><span class="block text-muted mb-1 font-mono">Tech Stack</span>React.js, D3.js, Tailwind</div>
+            </div>
+        </header>
+
+        <div class="prose prose-invert prose-lg max-w-none text-muted leading-relaxed font-light">
+            <h3 class="text-2xl text-white font-medium mt-12 mb-4">The Problem Context</h3>
+            <p>During my tenure as a teaching assistant for the Advanced Data Structures course at VIT Vellore, I observed a recurring hurdle. Students could memorize the pseudocode for algorithms like Dijkstra's or Bellman-Ford, but they severely lacked an intuitive understanding of how the internal state of data structures morphed over time. Traditional textbook diagrams are static, failing to capture the dynamic nature of algorithmic execution.</p>
+            
+            <div class="my-12 p-8 bg-card border border-border rounded-2xl">
+                <p class="text-xl text-white italic font-serif leading-relaxed m-0 text-center">"How can we transform abstract mathematical logic into a tangible, interactive visual experience that bridges the gap between code and conceptual understanding?"</p>
+            </div>
+
+            <h3 class="text-2xl text-white font-medium mt-12 mb-4">The Action & Architecture</h3>
+            <p>To solve this, I designed and engineered <strong>Visual-Go</strong>. Rather than just creating simple animations, I built a robust state-management engine in React. The core innovation was abstracting the execution of an algorithm into an array of discrete "snapshots" or "states".</p>
+            
+            <ul class="list-disc pl-6 space-y-3 my-6">
+                <li><strong>State Snapshotting:</strong> Every step of an algorithm (e.g., node comparison, edge relaxation) pushes a serialized state object to a history stack.</li>
+                <li><strong>D3.js Integration:</strong> Utilized D3.js to bind this state data to scalable vector graphics (SVGs), allowing for smooth transitions of graph nodes entering, updating, and exiting the DOM.</li>
+                <li><strong>Time-Travel Debugging:</strong> Implemented a scrubber UI that allows students to pause, rewind, and fast-forward through the algorithm's execution, fundamentally changing how they trace code logic.</li>
+            </ul>
+
+            <h3 class="text-2xl text-white font-medium mt-16 mb-4">The Result & Impact</h3>
+            <p>The application was deployed on the university's internal network. Over the course of the semester, analytics showed that over 500 unique students utilized the tool during their assignment preparations.</p>
+            <p>In a post-semester survey, <strong>85% of respondents</strong> reported that Visual-Go significantly reduced their time spent debugging graph traversal algorithms. For me, this project was a masterclass in combining high-performance DOM manipulation with educational psychology.</p>
+        </div>
+
+        <div class="mt-24 pt-12 border-t border-border flex justify-between items-center">
+            <button onclick="navigate('home')" class="text-muted hover:text-white transition-colors interactive text-sm">Return Home</button>
+            <button onclick="navigate('case-study-2')" class="text-white font-medium hover:text-accent transition-colors interactive flex items-center gap-2 group">
+                Next Project <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PAGE: CASE STUDY 2 (Bio-Sim) ================= -->
+    <div id="page-case-study-2" class="page-view">
+      <div class="max-w-4xl mx-auto px-6 py-12">
+        <button onclick="navigate('home')" class="group flex items-center gap-2 text-sm text-muted hover:text-white transition-colors mb-12 interactive w-max">
+            <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            Back to Home
+        </button>
+
+        <header class="mb-16">
+            <span class="text-accent font-mono text-sm tracking-widest uppercase block mb-4">Case Study 02</span>
+            <h1 class="text-5xl md:text-7xl font-serif leading-tight mb-8">Bio-Sim: Modeling Evolutionary Chaos.</h1>
+            <div class="flex flex-wrap gap-x-12 gap-y-6 text-sm border-y border-border/50 py-6">
+                <div><span class="block text-muted mb-1 font-mono">Role</span>Backend/Systems Designer</div>
+                <div><span class="block text-muted mb-1 font-mono">Timeline</span>Aug 2024 - Nov 2024</div>
+                <div><span class="block text-muted mb-1 font-mono">Tech Stack</span>Java, OOP, Design Patterns</div>
+            </div>
+        </header>
+
+        <div class="prose prose-invert prose-lg max-w-none text-muted leading-relaxed font-light">
+            <h3 class="text-2xl text-white font-medium mt-12 mb-4">The Analytical Challenge</h3>
+            <p>Bridging the disciplines of Computer Science and Bioinformatics requires translating organic, unpredictable biological processes into rigid, mathematical logic. The challenge was to construct an ecosystem simulator capable of modeling genetic mutation, predation, and environmental scarcity without hardcoding every possible interaction, which would lead to unscalable "spaghetti code."</p>
+            
+            <h3 class="text-2xl text-white font-medium mt-12 mb-4">Architecting the Solution</h3>
+            <p>To manage this complexity, I heavily relied on <strong>SOLID object-oriented design principles</strong> and established Gang of Four design patterns.</p>
+            
+            <ul class="list-disc pl-6 space-y-3 my-6">
+                <li><strong>Abstract Factory Pattern:</strong> Utilized to instantiate various biological entities (Predators, Prey, Flora) based on dynamic environmental variables (e.g., creating thicker-furred entities when the environment temperature dropped).</li>
+                <li><strong>Observer Pattern:</strong> Implemented a central 'Climate Controller' subject. Thousands of organism objects subscribed to this subject to receive asynchronous updates about weather changes, eliminating the need for inefficient continuous polling.</li>
+                <li><strong>Strategy Pattern:</strong> Encapsulated different survival and hunting behaviors, allowing entities to swap strategies at runtime based on their current energy levels or genetic mutations.</li>
+            </ul>
+
+            <div class="my-12 grid grid-cols-2 gap-4">
+                <div class="bg-card border border-border p-6 rounded-xl">
+                    <h4 class="text-white font-mono text-sm mb-2">Memory Overhead</h4>
+                    <p class="text-3xl font-serif text-accent">-40%</p>
+                    <p class="text-xs mt-2">Reduction in RAM usage via Flyweight pattern for genetic traits.</p>
+                </div>
+                <div class="bg-card border border-border p-6 rounded-xl">
+                    <h4 class="text-white font-mono text-sm mb-2">Simulation Speed</h4>
+                    <p class="text-3xl font-serif text-accent">10k</p>
+                    <p class="text-xs mt-2">Generations computed flawlessly in under 120 seconds.</p>
+                </div>
+            </div>
+
+            <h3 class="text-2xl text-white font-medium mt-12 mb-4">Reflections & Takeaways</h3>
+            <p>Building Bio-Sim was a rigorous exercise in software architecture. It proved that good design isn't just about making code look clean; it's a fundamental requirement for building scalable systems that can handle the chaotic complexity of real-world (or in this case, biologically simulated) data.</p>
+        </div>
+
+        <div class="mt-24 pt-12 border-t border-border flex justify-between items-center">
+            <button onclick="navigate('case-study-1')" class="text-muted hover:text-white transition-colors interactive text-sm group flex items-center gap-2">
+                <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg> Previous
+            </button>
+            <button onclick="navigate('case-study-3')" class="text-white font-medium hover:text-accent transition-colors interactive flex items-center gap-2 group">
+                Next Project <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PAGE: CASE STUDY 3 (Kernel Shell) ================= -->
+    <div id="page-case-study-3" class="page-view">
+      <div class="max-w-4xl mx-auto px-6 py-12">
+        <button onclick="navigate('home')" class="group flex items-center gap-2 text-sm text-muted hover:text-white transition-colors mb-12 interactive w-max">
+            <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            Back to Home
+        </button>
+
+        <header class="mb-16">
+            <span class="text-accent font-mono text-sm tracking-widest uppercase block mb-4">Case Study 03</span>
+            <h1 class="text-5xl md:text-7xl font-serif leading-tight mb-8">Kernel Scheduler: Close to the Metal.</h1>
+            <div class="flex flex-wrap gap-x-12 gap-y-6 text-sm border-y border-border/50 py-6">
+                <div><span class="block text-muted mb-1 font-mono">Role</span>Systems Programmer</div>
+                <div><span class="block text-muted mb-1 font-mono">Timeline</span>March 2025</div>
+                <div><span class="block text-muted mb-1 font-mono">Tech Stack</span>C++, POSIX Threads, Mutexes</div>
+            </div>
+        </header>
+
+        <div class="prose prose-invert prose-lg max-w-none text-muted leading-relaxed font-light">
+            <h3 class="text-2xl text-white font-medium mt-12 mb-4">Understanding the Hardware Abstract</h3>
+            <p>High-level languages shelter developers from the harsh realities of hardware management. To truly understand computer science, one must dive into the kernel. The objective of this project was to write a custom Unix-like shell capable of parsing commands, but more importantly, to implement a custom CPU scheduler to manage multi-threaded processes.</p>
+            
+            <h3 class="text-2xl text-white font-medium mt-12 mb-4">Engineering the Scheduler</h3>
+            <p>I utilized C++ and the POSIX API to simulate kernel-level process management. The core features included:</p>
+            
+            <ul class="list-disc pl-6 space-y-3 my-6">
+                <li><strong>Algorithm Implementation:</strong> Coded both Round Robin (RR) and Shortest Job First (SJF) scheduling algorithms from scratch, utilizing complex queue data structures.</li>
+                <li><strong>Context Switching:</strong> Engineered the logic to save the CPU state (registers, program counter) of a preempted process and load the state of the next task in the queue.</li>
+                <li><strong>Concurrency Control:</strong> Designed a robust system of semaphores and mutex locks to prevent race conditions and fatal deadlocks when multiple dummy processes attempted to access shared memory resources simultaneously.</li>
+            </ul>
+
+            <h3 class="text-2xl text-white font-medium mt-12 mb-4">The Crucial Outcome</h3>
+            <p>Testing involved stress-loading the shell with 1,000 concurrent dummy tasks. Through rigorous debugging with tools like Valgrind, I achieved zero memory leaks and successfully proved that my custom scheduler prevented starvation of low-priority tasks via an aging mechanism.</p>
+            <p>This project instilled in me a profound respect for system efficiency—where a single rogue pointer can crash an entire operational environment.</p>
+        </div>
+
+        <div class="mt-24 pt-12 border-t border-border flex justify-between items-center">
+            <button onclick="navigate('case-study-2')" class="text-muted hover:text-white transition-colors interactive text-sm group flex items-center gap-2">
+                <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg> Previous
+            </button>
+            <button onclick="navigate('experience')" class="text-white font-medium hover:text-accent transition-colors interactive flex items-center gap-2 group">
+                View Experience <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PAGE: EXPERIENCE / RESUME ================= -->
+    <div id="page-experience" class="page-view">
+      <div class="max-w-4xl mx-auto px-6 py-12">
+        
+        <header class="mb-20">
+            <h1 class="text-5xl md:text-7xl font-serif leading-tight mb-6">Experience & Journey.</h1>
+            <p class="text-xl text-muted font-light max-w-2xl">A chronological mapping of my academic progress and industry exposure as a Bioinformatics & Systems enthusiast.</p>
+        </header>
+
+        <div class="relative border-l border-border ml-4 md:ml-8 space-y-16 pb-12">
+            
+            <!-- Experience Item 1 -->
+            <div class="relative pl-8 md:pl-16">
+                <div class="absolute w-4 h-4 bg-accent rounded-full -left-[9px] top-1 shadow-[0_0_10px_rgba(34,197,94,0.5)]"></div>
+                <div class="mb-2 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                    <h3 class="text-2xl font-medium text-white">Software Engineering Intern</h3>
+                    <span class="text-sm font-mono text-muted bg-white/5 px-2 py-1 rounded w-max">Summer 2025 (Expected)</span>
+                </div>
+                <h4 class="text-lg text-muted mb-4 font-serif italic">TechNova Solutions, Bangalore</h4>
+                <p class="text-muted font-light leading-relaxed">
+                    Accepted an upcoming offer to join the backend infrastructure team. Tasked with migrating legacy REST APIs to GraphQL and optimizing database query latency for their primary healthcare data portal.
+                </p>
+            </div>
+
+            <!-- Experience Item 2 -->
+            <div class="relative pl-8 md:pl-16">
+                <div class="absolute w-4 h-4 bg-card border-2 border-muted rounded-full -left-[9px] top-1"></div>
+                <div class="mb-2 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                    <h3 class="text-2xl font-medium text-white">Bioinformatics Research Assistant</h3>
+                    <span class="text-sm font-mono text-muted bg-white/5 px-2 py-1 rounded w-max">Aug 2024 - Dec 2024</span>
+                </div>
+                <h4 class="text-lg text-muted mb-4 font-serif italic">Genomics Lab, VIT Vellore</h4>
+                <ul class="list-disc pl-5 text-muted font-light leading-relaxed space-y-2">
+                    <li>Developed Python scripts using Biopython to parse and align over 100,000 FASTA sequences.</li>
+                    <li>Reduced sequence alignment processing time by 25% by implementing multithreaded data pipelines.</li>
+                    <li>Co-authored an internal whitepaper on computational efficiency in genetic drift simulations.</li>
+                </ul>
+            </div>
+
+            <!-- Experience Item 3 -->
+            <div class="relative pl-8 md:pl-16">
+                <div class="absolute w-4 h-4 bg-card border-2 border-muted rounded-full -left-[9px] top-1"></div>
+                <div class="mb-2 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                    <h3 class="text-2xl font-medium text-white">B.Tech CSE with Bioinformatics</h3>
+                    <span class="text-sm font-mono text-muted bg-white/5 px-2 py-1 rounded w-max">2022 - 2026</span>
+                </div>
+                <h4 class="text-lg text-muted mb-4 font-serif italic">Vellore Institute of Technology (VIT)</h4>
+                <p class="text-muted font-light leading-relaxed">
+                    Current CGPA: 8.92. <br>
+                    Core Coursework: Data Structures & Algorithms, Operating Systems, Database Management Systems, Computational Biology, Object-Oriented Programming.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="mt-16 pt-12 border-t border-border">
+            <a href="#" class="inline-flex items-center gap-3 bg-white text-black px-8 py-4 rounded-full font-bold hover:scale-105 transition-all interactive">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                Download Full Resume PDF
+            </a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // --- Custom Cursor Logic ---
+    const cursorDot = document.getElementById('cursor-dot');
+    const cursorOutline = document.getElementById('cursor-outline');
+
+    window.addEventListener('mousemove', (e) => {
+        const posX = e.clientX;
+        const posY = e.clientY;
+
+        cursorDot.style.left = `${posX}px`;
+        cursorDot.style.top = `${posY}px`;
+
+        // Slight delay for the outline for a fluid effect
+        cursorOutline.animate({
+            left: `${posX}px`,
+            top: `${posY}px`
+        }, { duration: 500, fill: "forwards" });
+    });
+
+    // Cursor Hover Effects
+    const setupCursorInteractions = () => {
+        document.querySelectorAll('.interactive, a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                document.body.classList.add('hover-active');
+            });
+            el.addEventListener('mouseleave', () => {
+                document.body.classList.remove('hover-active');
+            });
+        });
+    }
+
+    // --- Page Routing Logic (Vanilla JS SPA) ---
+    function navigate(pageId) {
+        // Hide all pages
+        const pages = document.querySelectorAll('.page-view');
+        pages.forEach(p => p.classList.remove('active'));
+
+        // Show target page
+        const targetPage = document.getElementById(pageId === 'home' ? 'page-home' : 
+                                                 pageId === 'experience' ? 'page-experience' : 
+                                                 `page-${pageId}`);
+        if(targetPage) {
+            targetPage.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'auto' }); // Reset scroll instantly
+            
+            // Re-trigger specific animations based on page
+            if(pageId === 'home') initHomeAnimations();
+            
+            // Re-bind cursor interactions for newly displayed elements
+            setupCursorInteractions();
+            
+            // Refresh ScrollTrigger since layout changed
+            setTimeout(() => ScrollTrigger.refresh(), 100);
+        }
+    }
+
+
+    // --- Animations ---
+    
+    function initHomeAnimations() {
+        // Kill existing triggers to prevent duplicates when navigating back
+        ScrollTrigger.getAll().forEach(t => t.kill());
+
+        // Hero Reveal
+        gsap.fromTo('.gsap-hero', 
+            { y: 40, opacity: 0 },
+            { y: 0, opacity: 1, duration: 1, stagger: 0.15, ease: "power3.out", clearProps: "all" }
+        );
+
+        // Project Cards Scroll Reveal
+        gsap.fromTo('.gsap-card',
+            { y: 60, opacity: 0 },
+            { 
+                y: 0, 
+                opacity: 1, 
+                duration: 0.8, 
+                stagger: 0.1, 
+                ease: "power2.out",
+                scrollTrigger: {
+                    trigger: '#projects-grid',
+                    start: "top 75%",
+                }
+            }
+        );
+
+        // About Text Reveal Logic
+        const aboutText = "As a Bioinformatics enthusiast, I bridge the gap between biological data and computational logic. My journey teaches me that every microsecond counts, whether optimizing a kernel scheduler or sequencing an evolutionary pipeline.";
+        const revealContainer = document.getElementById('reveal-text');
+        
+        if(revealContainer) {
+            revealContainer.innerHTML = ''; // Clear existing
+            aboutText.split(' ').forEach(word => {
+                const span = document.createElement('span');
+                span.innerText = word;
+                span.className = 'opacity-10 transition-colors duration-300';
+                revealContainer.appendChild(span);
+            });
+
+            gsap.to('#reveal-text span', {
+                opacity: 1,
+                color: '#fff',
+                stagger: 0.1,
+                scrollTrigger: {
+                    trigger: revealContainer,
+                    start: "top 80%",
+                    end: "bottom 60%",
+                    scrub: 1 // smooth scrubbing
+                }
+            });
+        }
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+        initHomeAnimations();
+        setupCursorInteractions();
+    });
+
+  </script>
+</body>
+</html>
